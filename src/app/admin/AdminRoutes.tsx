@@ -14,7 +14,7 @@ import {
   TransferView,
 } from '../../modules/sessions/admin'
 import { VehicleLoadView, RemovedLoadsView, RestockView, RestockListView } from '../../modules/vehicleLoads'
-import { VehicleListView, VehicleFormView, ScheduleView, VehicleControlView } from '../../modules/vehicles/admin'
+import { VehicleListView, VehicleFormView, ScheduleView, VehicleControlView, FuelView } from '../../modules/vehicles/admin'
 import { DriverListView, DriverFormView } from '../../modules/drivers/admin'
 import { ZoneFormView, ZoneListView } from '../../modules/zones/admin'
 import { CustomerDetailView, CustomerFormView, CustomerListView, RemovalRequestsView } from '../../modules/customers/admin'
@@ -79,6 +79,7 @@ export function AdminRoutes() {
         {/* Módulo extra "Control y estadísticas" (PLANES.md): sin el módulo, vuelven al Home. */}
         <Route element={<ModuleRoute module="control" />}>
           <Route path="control-vehiculos" element={<VehicleControlView />} />
+          <Route path="combustible" element={<FuelView />} />
           <Route path="control-choferes" element={<Suspense fallback={<p role="status" className="p-6 text-muted">Cargando…</p>}><DriverControlView /></Suspense>} />
           <Route path="control-sesiones" element={<Suspense fallback={<p role="status" className="p-6 text-muted">Cargando…</p>}><AccessControlView /></Suspense>} />
           <Route path="estadisticas" element={<Suspense fallback={<p className="p-6 text-muted">Cargando estadísticas...</p>}><VehiclePerformanceView /></Suspense>} />
