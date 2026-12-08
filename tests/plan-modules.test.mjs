@@ -12,7 +12,7 @@ new Function('module', 'exports', outputText)(module, module.exports)
 const { groups, menuFor } = module.exports
 
 const paths = (menu) => menu.flatMap((group) => group.items.map((item) => item.to))
-const extra = ['/panel/control-choferes', '/panel/control-sesiones', '/panel/control-vehiculos', '/panel/estadisticas']
+const extra = ['/panel/control-choferes', '/panel/control-sesiones', '/panel/control-vehiculos', '/panel/estadisticas', '/panel/combustible']
 
 test('el plan base no muestra las pantallas de Control y estadísticas', () => {
   const menu = paths(menuFor([]))
@@ -28,4 +28,10 @@ test('Ventas y la Configuración quedan siempre en el plan base', () => {
 
 test('con el módulo control el menú está completo y en el mismo orden', () => {
   assert.deepEqual(paths(menuFor(['control'])), paths(groups))
+})
+
+test('el plan base no muestra el grupo Gastos vacío; con control sí', () => {
+  assert.ok(!menuFor([]).some((group) => group.id === 'gastos'))
+  assert.ok(menuFor([]).every((group) => group.items.length > 0))
+  assert.deepEqual(menuFor(['control']).find((group) => group.id === 'gastos').items.map((item) => item.to), ['/panel/combustible'])
 })

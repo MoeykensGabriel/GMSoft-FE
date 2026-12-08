@@ -31,6 +31,9 @@ export const groups: Group[] = [
     { to: '/panel/pases', label: 'Pase entre camiones' },
     { to: '/panel/recepcion', label: 'Recibir' },
   ] },
+  { id: 'gastos', label: 'Gastos', items: [
+    { to: '/panel/combustible', label: 'Combustible', module: 'control' },
+  ] },
   { id: 'empresa', label: 'Empresa', items: [
     { to: '/panel/ventas', label: 'Ventas' },
     { to: '/panel/configuracion', label: 'Configuración', children: [
@@ -52,5 +55,8 @@ export const groups: Group[] = [
 
 /** El menú de una instalación: sin las pantallas de los módulos que no contrató. */
 export function menuFor(enabled: readonly string[], all: Group[] = groups): Group[] {
-  return all.map((group) => ({ ...group, items: group.items.filter((item) => !item.module || enabled.includes(item.module)) }))
+  // Un grupo que se queda sin pantallas (Gastos en el plan base) no se muestra.
+  return all
+    .map((group) => ({ ...group, items: group.items.filter((item) => !item.module || enabled.includes(item.module)) }))
+    .filter((group) => group.items.length > 0)
 }

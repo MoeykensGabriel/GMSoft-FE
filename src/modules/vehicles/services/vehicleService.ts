@@ -15,7 +15,25 @@ export interface Vehicle {
   kilometersCheckPending?: boolean
   /** Desde cuándo el km es confiable; nulo si nunca se aceptó una lectura. */
   kilometersCheckedAt?: string | null
+  /** Litros que entran en el tanque; nulo hasta que la oficina lo cargue. */
+  fuelTankCapacityLiters?: number | null
 }
+
+/** Una carga de combustible (GET /api/vehicles/{id}/fuel-loads). */
+export interface VehicleFuelLoad {
+  id: string
+  /** Día de la carga, YYYY-MM-DD. */
+  fueledOn: string
+  liters: number
+  totalCost: number | null
+  kilometers: number | null
+  isFullTank: boolean
+  notes: string | null
+  registeredAt: string
+  registeredByName: string | null
+}
+
+export type VehicleFuelLoadInput = Omit<VehicleFuelLoad, 'id' | 'registeredAt' | 'registeredByName'>
 
 /** Km de un camión en un período, solo desde que se revisó su km (GET /api/reports/vehicle-kilometers). */
 export interface VehicleKilometersLine {
@@ -35,7 +53,7 @@ export interface VehicleKilometersLine {
   routes: { route: string; sessions: number; averagePerSession: number | null; medianPerSession: number | null; minPerSession: number | null; maxPerSession: number | null }[]
 }
 
-export type VehicleInput = Omit<Vehicle, 'id' | 'kilometersCheckPending' | 'kilometersCheckedAt'> & { kilometersReason?: string }
+export type VehicleInput = Omit<Vehicle, 'id' | 'kilometersCheckPending' | 'kilometersCheckedAt' | 'fuelTankCapacityLiters'> & { kilometersReason?: string }
 
 /** Lo que leyó el chofer en el tablero, para que la oficina lo acepte o lo rechace. */
 export interface KilometersReading {
@@ -112,6 +130,16 @@ export const vehicleService = {
     api.put<void>(`/api/vehicles/${vehicleId}/load-ranges`, {
       ranges: ranges.filter((range) => range.min !== null || range.max !== null),
     }),
+  /** Litros que entran en el tanque; null la borra. */
+  setFuelTankCapacity: (vehicleId: string, capacityLiters: number | null) =>
+    api.put<void>(`/api/vehicles/${vehicleId}/fuel-tank`, { vehicleId, capacityLiters }),
+  /** Historial de cargas de combustible, de la más nueva a la más vieja. */
+  listFuelLoads: (vehicleId: string) => api.get<VehicleFuelLoad[]>(`/api/vehicles/${vehicleId}/fuel-loads`),
+  registerFuelLoad: (vehicleId: string, input: VehicleFuelLoadInput) =>
+    api.post<string>(`/api/vehicles/${vehicleId}/fuel-loads`, { vehicleId, ...input }),
+  /** Anula una carga hecha por error. */
+  deleteFuelLoad: (vehicleId: string, fuelLoadId: string) =>
+    api.del<void>(`/api/vehicles/${vehicleId}/fuel-loads/${fuelLoadId}`),
   getKilometersCorrections: (id: string) => api.get<VehicleKilometersCorrection[]>(`/api/vehicles/${id}/kilometers-corrections`),
   listPage: (page: number, search: string) => api.get<PagedResult<Vehicle>>(
     `/api/vehicles?page=${page}&pageSize=20&search=${encodeURIComponent(search)}`),
